@@ -13,6 +13,7 @@ AI エージェントが Minecraft サーバーの開発から運用までを担
 ## ドキュメント
 
 - [設計](docs/design.md) — 全体、反証条件
+- [デザインシステム](docs/design-system.md) — UI の決まり、画面と部品
 - [用語集](docs/glossary.md)
 - [分かっていないこと](docs/unknowns.md) — 未計測・未確定の一覧
 - [ライセンス](docs/licensing.md)
