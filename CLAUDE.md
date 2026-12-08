@@ -6,7 +6,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 現状
 
-実装がないリポジトリ。ビルド・lint・テストのコマンドは存在しない。実装が入ったら、実際に動かしたコマンドをここに書く。
+実装がないリポジトリ。本体のビルド・lint・テストのコマンドは存在しない。実装が入ったら、実際に動かしたコマンドをここに書く。
+
+PR の AI レビューのハーネス（`tools/ai-review`、Node のツール。本体の実装ではない）で実際に動かしたコマンド:
+
+```sh
+pnpm --dir tools/ai-review install --frozen-lockfile
+pnpm --dir tools/ai-review typecheck
+pnpm --dir tools/ai-review test
+```
 
 - 文書中の `koma` で始まる名前は現在形で書かれていても未実装。実行しない
 - koma の開発ではコンテナランタイムに OrbStack を使う
@@ -20,3 +28,4 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 文書・スキル・CLI の語を選ぶ: `docs/glossary.md`（「使わない語」を含む）
 - ファイルを追加する: `docs/design.md` の「リポジトリに入れないもの」、`docs/licensing.md` の「jar からの抽出」
 - 実装に着手する: `docs/design.md` の「作る順」
+- PR を作る: `tools/ai-review/README.md` の「PR の本文」と「PR を作る前に手元で判定する」
