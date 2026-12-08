@@ -18,6 +18,7 @@ pnpm typecheck  # vue-tsc
 pnpm lint       # eslint、警告も失敗
 pnpm build
 pnpm dev        # 部品の見本ページ
+pnpm build:artifact  # アーティファクト用の部品 (dist/artifact/bundle.js, bundle.css)
 ```
 
 - 文書中の `koma` で始まる名前は現在形で書かれていても未実装。実行しない

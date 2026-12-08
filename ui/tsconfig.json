@@ -12,5 +12,5 @@
     "jsx": "preserve",
     "skipLibCheck": true
   },
-  "include": ["src/**/*.ts", "src/**/*.vue", "vite.config.ts", "eslint.config.ts"]
+  "include": ["src/**/*.ts", "src/**/*.vue", "artifact/**/*.ts", "vite.config.ts", "eslint.config.ts"]
 }
