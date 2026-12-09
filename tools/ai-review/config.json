@@ -1,0 +1,9 @@
+{
+  "repo": "kurazuuuuuu/koma",
+  "project": "koma (AI エージェントが Minecraft サーバーの開発と運用を担うセルフホスト型プラットフォーム。設計段階で、変更の多くは docs/ の文書)",
+  "critCategories": ["unverified-claim", "undecided", "license", "security", "agreement"],
+  "singleUnits": ["docs/", "ui/", "scripts/", ".github/"],
+  "nestedUnits": ["tools"],
+  "lockfiles": ["Cargo.lock", "ui/pnpm-lock.yaml", "tools/ai-review/pnpm-lock.yaml"],
+  "referencePrefixes": []
+}

@@ -20,6 +20,14 @@ pnpm build
 pnpm dev        # 部品の見本ページ
 ```
 
+PR の AI レビューのハーネス（`tools/ai-review`。本体の実装ではない）で実際に動かしたコマンド:
+
+```sh
+pnpm --dir tools/ai-review install --frozen-lockfile
+pnpm --dir tools/ai-review typecheck
+pnpm --dir tools/ai-review test
+```
+
 - 文書中の `koma` で始まる名前は現在形で書かれていても未実装。実行しない
 - koma の開発ではコンテナランタイムに OrbStack を使う
 - 本体・プラグイン・UI の言語は `docs/design.md` の「確定事項」。UI の部品を足すときは同じ文書の「デザインシステム」に従う
@@ -32,3 +40,4 @@ pnpm dev        # 部品の見本ページ
 - 文書・スキル・CLI の語を選ぶ: `docs/glossary.md`（「使わない語」を含む）
 - ファイルを追加する: `docs/design.md` の「リポジトリに入れないもの」、`docs/licensing.md` の「jar からの抽出」
 - 実装に着手する: `docs/design.md` の「作る順」
+- PR を作る: `tools/ai-review/README.md` の「PR の本文」と「PR を作る前に手元で判定する」
