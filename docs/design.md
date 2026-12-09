@@ -69,9 +69,21 @@ image（digest で固定）  : JRE + OS
 
 - 名前の対応表を 1 つ持ち、`[alias].mc.koma.local` と公開用のホスト名を同じサーバーに割り当てる。Velocity の [forced-hosts](https://docs.papermc.io/velocity/configuration/) はこの表から生成する
 - PROXY protocol の受信を設定で有効にできるようにする。転送サービスを挟んでもプレイヤーの実 IP を保つため。有効にすると gateway に届く相手が実 IP を詐称できるので、受け付ける送信元を限定する。Velocity の [`haproxy-protocol`](https://docs.papermc.io/velocity/configuration/) は有効 / 無効だけなので、限定は Velocity の外で行う（unknowns #23）
-- UI / API は既定でそのマシンの外（同じ LAN を含む）に出さない。作業エージェントを動かせる入口なのに、認証の設計がない（unknowns の「未着手の設計」）。Minecraft とはポートを分け、転送サービスにはゲーム用だけを渡す
+- UI / API は既定でそのマシンの外（同じ LAN を含む）に出さない。外に出すときは[UI / API の公開と認証](#ui--api-の公開と認証)に従う。Minecraft とはポートを分け、ゲーム用の転送サービスにはゲーム用のポートだけを渡す
 - オンボーディングで転送サービスを使うか y/n で確認する。トークンは環境変数に登録し、再実行で後から追加できる
 - [Mojang 認証は Velocity が行う](https://docs.papermc.io/velocity/player-information-forwarding/)ので、ゲームサーバーの `online-mode` を切り、modern forwarding の secret を設定する。gateway 以外からゲームサーバーに接続できないように隔離する
+
+### UI / API の公開と認証
+
+UI / API は作業エージェントを動かせる入口なので、外に出すときはログインを必須にする。
+
+- 待ち受けは常に `localhost`。外への公開は [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/) のような、マシンから外へ接続する転送で行う。HTTP なので、ゲームでは使えない Tunnel もここでは使える。転送サービスは選べるようにし、特定のサービスに依存しない
+- 転送を挟むと要求の送信元はすべて `localhost` に見える。送信元のアドレスで認可しない
+- ログインは Discord の [OAuth2 authorization code grant + PKCE](https://docs.discord.com/developers/topics/oauth2) を koma 本体が行う。scope は `identify` だけ。Discord の OpenID Connect は同じ文書に scope や `id_token` の記載がないので前提にしない
+- Discord のアクセストークンは `/users/@me` で利用者の ID を読むためだけに使い、保存しない。refresh token も保存しない。ログイン後は koma のセッションで認証する
+- 誰が何をできるかは Discord 側では決めない。許可した Discord のユーザー ID を koma の principal に対応させ、操作の可否は他の操作と同じく `decide(principal, action, resource, ctx)`（[中核の判断](#中核の判断)）で決める。対応表にない ID はログインを拒否する
+- Discord のサーバーのロールで判定するか（`guilds.members.read`）は unknowns #26
+- これは利用者が koma にログインするための OAuth で、作業エージェントの CLI のサインイン情報を扱わない規則（[ルーターとフリート](#ルーターとフリート)）とは別
 
 ## 確定事項
 
@@ -145,6 +157,8 @@ state file は「宣言と実物の対応表」で、更新が漏れると実物
 | ノード形式を最初から入れる | 別ホストのノードを足すときにインターフェースを作り直す、または V2 以降も別ホストのノードが使われない |
 | gateway は Velocity 1 段 | forced-hosts で `[alias]` を振り分けられない（unknowns #21）、転送サービスの PROXY protocol を受けられないか受け付ける送信元を限定できない（unknowns #23）、または Mojang 認証を任せてもゲームサーバーの外向き通信が減らない（unknowns #14） |
 | UI / API を既定で外に出さない | 想定する利用者の多くが別のマシンから操作する必要があり、既定のままでは koma を使えない |
+| UI / API のログインは Discord | 想定する利用者の多くが Discord のアカウントを持たない、または Discord の OAuth2 が止まっている間に全体を止める操作ができず被害が広がる |
+| Discord のトークンを保存しない | ログイン後の操作に、利用者の Discord の権限で行う処理が要る |
 | 土台は Paper | 定跡の実行中に、CoreProtect で戻せない変更か LuckPerms で表せない権限が発生する |
 | フォークしない | Paper API では実装できない機能が定跡に現れ、unknowns #3 の実測値を見た人間が追従を許容する |
 | Folia を使わない | Folia でも検証に使える決定論が保てる、または Paper でも得られない |
@@ -297,13 +311,7 @@ NMS を触らないので `paperweight`（decompile / remap / patch）も要ら�
 - ログ・チャットはプレーンテキストで描画（XSS → 制御プレーン侵害を防ぐ）
 - 全操作に等価な CLI コマンドを併記する
 
-#### デザインシステム
-
-- 色・文字・余白は `ui/src/styles/tokens.css` のトークンだけを使う。ライトとダークは `prefers-color-scheme` で切り替える
-- 文字色と背景色の組はコントラスト比 4.5:1 以上（WCAG 2.1 AA）。`ui/src/tokens.test.ts` が検査する
-- 状態は色だけで区別させず、`active` や `irreversible` などの値を文字で併記する
-- HTML として描画しない。`v-html` と `innerHTML` は lint で禁止する
-- 部品は使う画面が決まっているものだけを作る。一覧は `pnpm dev` で開く見本ページ（`ui/src/App.vue`）
+見た目と振る舞いの決まり、画面ごとの部品は [`design-system.md`](design-system.md)。
 
 ## 保証できないこと
 

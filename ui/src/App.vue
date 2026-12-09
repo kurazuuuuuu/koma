@@ -5,10 +5,16 @@ import ReversibilityLabel from './components/ReversibilityLabel.vue'
 import CliEquivalent from './components/CliEquivalent.vue'
 import PlainLog from './components/PlainLog.vue'
 import PlanReview from './components/PlanReview.vue'
+import TimeText from './components/TimeText.vue'
+import BlockedOn from './components/BlockedOn.vue'
+import StopAll from './components/StopAll.vue'
+import GateItem from './components/GateItem.vue'
+import { ref } from 'vue'
 import type { Freshness, Reversibility } from './types'
 
 const freshness: Freshness[] = ['active', 'stale', 'expired', 'unknown']
 const reversibility: Reversibility[] = ['config', 'policy', 'pointer-swap', 'restart', 'irreversible']
+const stopped = ref(false)
 const log = [
   '[07:12:03] <player1> こんにちは',
   '[07:12:09] <player2> <img src=x onerror=alert(1)> これは文字として表示される',
@@ -21,6 +27,23 @@ const log = [
     <p class="note">
       値はすべて見本。トークンは <code>src/styles/tokens.css</code>。
     </p>
+
+    <section>
+      <h2>StopAll</h2>
+      <StopAll
+        command="koma stop --all"
+        :stopped="stopped"
+        @stop="stopped = true"
+      />
+    </section>
+
+    <section>
+      <h2>TimeText</h2>
+      <div class="row">
+        <TimeText at="2026-12-08T08:36:38Z" />
+        <TimeText at="3 分前" />
+      </div>
+    </section>
 
     <section>
       <h2>FreshnessLabel</h2>
@@ -75,6 +98,28 @@ const log = [
           command="koma apply --expect-rev r42"
         />
       </div>
+    </section>
+
+    <section>
+      <h2>BlockedOn</h2>
+      <BlockedOn reason="lease survival-1 を build-42 が保持（TTL 2026-12-08T09:00:00Z）" />
+    </section>
+
+    <section>
+      <h2>GateItem</h2>
+      <GateItem
+        title="プラグイン更新: 新しい通信先を持つ版（見本）"
+        :reasons="['new-endpoint', 'new-permission']"
+        requested-by="定跡 plugin-update"
+        requested-at="2026-12-08T08:00:00Z"
+        rev="r43"
+        :plan="['蔵から新しい版を取得', 'カナリア 1 台に適用', 'soak 後に全台へ']"
+        :blast-radius="['サーバー survival-1', '通信先 api.example.com:443']"
+        reversibility="restart"
+        :rollback="{ kind: 'steps', steps: ['前の版の jar に戻して再起動'] }"
+        apply-command="koma apply --expect-rev r43"
+        reject-command="koma reject --expect-rev r43"
+      />
     </section>
   </main>
 </template>

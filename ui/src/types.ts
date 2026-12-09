@@ -8,3 +8,12 @@ export type Reversibility = 'config' | 'policy' | 'pointer-swap' | 'restart' | '
 export type Rollback = { kind: 'steps'; steps: string[] } | { kind: 'none' }
 
 export type Tone = 'ok' | 'info' | 'warn' | 'danger' | 'neutral'
+
+// 人間のゲートに来た理由（docs/glossary.md の「可逆性クラス」と docs/design.md の「自動化しない条件」）。値の綴りは予定。
+export type GateReason =
+  | 'irreversible'
+  | 'new-permission'
+  | 'new-endpoint'
+  | 'new-dependency'
+  | 'exec-or-reflection'
+  | 'non-release-channel'

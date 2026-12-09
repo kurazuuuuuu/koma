@@ -33,6 +33,7 @@
 | 23 | 転送サービスの PROXY protocol を Velocity が受けられるか。受け付ける送信元をどこで限定するか | 外部公開でプレイヤーの実 IP を保てるか。[`haproxy-protocol`](https://docs.papermc.io/velocity/configuration/) は有効 / 無効だけで、送信元の限定は説明されていない。[Cloudflare Spectrum の PROXY protocol は Enterprise プランが必要](https://developers.cloudflare.com/spectrum/how-to/enable-proxy-protocol/) | PROXY protocol を送れる転送サービスと Velocity をつなぎ、ログの接続元 IP を見る。許可していない送信元から偽のヘッダを送って拒否されるか試す |
 | 24 | 26.3 のボット E2E に何を使うか | 移動や操作を含む L4 の前提。mineflayer は `unsupported protocol version: 26.3` で接続できない `[計測: mineflayer 4.39.0, Paper 26.3-243, 2026-11-06]` | 26.3 に対応したボットを探す。なければ、ログインから play 状態まで動いた最小クライアントを広げる費用を見積もる |
 | 25 | 同じマシンで動く作業エージェントから Docker デーモンへのアクセスをどう止めるか | コンテナでサインイン情報を隔離する前提。デーモンを操作できれば、マウント経由でマシンのファイルを読める。権限の固定（#17）とも関わる | koma 本体と CLI を別ユーザーで動かす構成と CLI の権限制限を試し、CLI から `docker` を実行できないことを確かめる |
+| 26 | Discord のサーバーのロールで koma の principal を決めてよいか | ロールを変えられる Discord の管理者が、koma の操作権限も変えられるようになる。[`guilds.members.read` でサーバーのメンバー情報を読める](https://docs.discord.com/developers/topics/oauth2)が、同じ文書にはロールが含まれるかの記載がない | 実際にメンバー情報を取得してロールが含まれるか見る。含まれるなら、Discord の管理者と koma の運営者が同じ範囲かを利用者に確認する |
 
 ## 未着手の設計
 
@@ -42,7 +43,9 @@
 - EULA のガードレール
 - 本体（Rust）とプラグイン（Java）でスキーマをどう共有するか（候補は JSON Schema）
 - 別ホストのノードとの通信・認証・隔離
-- UI / API を外に出すときの認証
+- 別のマシンの CLI から API を使うときの認証（UI は Discord のログインで、CLI のトークンは未設計）
+- 受信箱と蔵に対応する CLI コマンド（UI は全操作に等価な CLI を併記するので、画面より先に要る）
+- UI が盤の状態をどう受け取るか（定期取得かストリームか）。鮮度の表示と確認時刻の意味が変わる
 - 新機能の依頼を扱う定跡（機能開発）
 - プラグインのロールバックでプレイヤーデータの形式を戻せないときの可逆性クラス
 - オンボーディングで登録した環境変数の保管場所

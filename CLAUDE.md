@@ -18,6 +18,7 @@ pnpm typecheck  # vue-tsc
 pnpm lint       # eslint、警告も失敗
 pnpm build
 pnpm dev        # 部品の見本ページ
+pnpm build:artifact  # アーティファクト用の部品 (dist/artifact/bundle.js, bundle.css)
 ```
 
 PR の AI レビューのハーネス（`tools/ai-review`。本体の実装ではない）で実際に動かしたコマンド:
@@ -30,7 +31,7 @@ pnpm --dir tools/ai-review test
 
 - 文書中の `koma` で始まる名前は現在形で書かれていても未実装。実行しない
 - koma の開発ではコンテナランタイムに OrbStack を使う
-- 本体・プラグイン・UI の言語は `docs/design.md` の「確定事項」。UI の部品を足すときは同じ文書の「デザインシステム」に従う
+- 本体・プラグイン・UI の言語は `docs/design.md` の「確定事項」。UI の部品や画面を足すときは `docs/design-system.md` に従う
 
 ## 作業別の参照先
 
